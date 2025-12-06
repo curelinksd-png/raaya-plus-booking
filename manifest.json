@@ -1,0 +1,60 @@
+{
+  "name": "نظام حجز المواعيد - رعاية بلس",
+  "short_name": "رعاية بلس",
+  "description": "نظام حجز المواعيد الطبية لعملاء بطاقة رعاية بلس",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#2b80d4",
+  "theme_color": "#2b80d4",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://pfst.cf2.poecdn.net/base/image/e1104351173db4ba8a1b1fefa7576d3aec7eb1ca41e9ab56ff43950daaf17840?w=192&h=192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://pfst.cf2.poecdn.net/base/image/4b8343ef2dda0b82e46c6dcf88ef306120dc36dfb2828e73e24e46ca295e7847?w=512&h=512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot1.png",
+      "sizes": "540x720",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["health", "medical", "productivity"],
+  "shortcuts": [
+    {
+      "name": "حجز موعد",
+      "short_name": "حجز",
+      "description": "حجز موعد جديد",
+      "url": "/index.html",
+      "icons": [
+        {
+          "src": "https://pfst.cf2.poecdn.net/base/image/e1104351173db4ba8a1b1fefa7576d3aec7eb1ca41e9ab56ff43950daaf17840?w=192&h=192",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "لوحة التحكم",
+      "short_name": "Dashboard",
+      "description": "لوحة التحكم الإدارية",
+      "url": "/dashboard.html",
+      "icons": [
+        {
+          "src": "https://pfst.cf2.poecdn.net/base/image/e1104351173db4ba8a1b1fefa7576d3aec7eb1ca41e9ab56ff43950daaf17840?w=192&h=192",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

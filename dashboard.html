@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام حجز المواعيد</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2b80d4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="رعاية بلس">
+    <link rel="apple-touch-icon" href="https://pfst.cf2.poecdn.net/base/image/e1104351173db4ba8a1b1fefa7576d3aec7eb1ca41e9ab56ff43950daaf17840?w=192&h=192">
+    <link rel="icon" type="image/png" sizes="192x192" href="https://pfst.cf2.poecdn.net/base/image/e1104351173db4ba8a1b1fefa7576d3aec7eb1ca41e9ab56ff43950daaf17840?w=192&h=192">
+    <link rel="icon" type="image/png" sizes="512x512" href="https://pfst.cf2.poecdn.net/base/image/4b8343ef2dda0b82e46c6dcf88ef306120dc36dfb2828e73e24e46ca295e7847?w=512&h=512">
+
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2b80d4;
+            --primary-dark: #1a5fb8;
+            --secondary: #7bc043;
+            --accent: #e76f51;
+            --success: #2a9d8f;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --bg-light: #f8fafb;
+            --bg-card: #ffffff;
+            --text-dark: #264653;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --shadow: rgba(43, 128, 212, 0.12);
+        }
+
+        .dark {
+            --primary: #3b9eff;
+            --primary-dark: #2b80d4;
+            --secondary: #8ed657;
+            --accent: #fb923c;
+            --success: #34d399;
+            --bg-light: #0f172a;
+            --bg-card: #1e293b;
+            --text-dark: #f1f5f9;
+            --text-light: #cbd5e1;
+            --border: #334155;
+            --shadow: rgba(59, 158, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Login Screen */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header img {
+            height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .login-header h1 {
+            color: var(--primary);
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+            color: var(--text-dark);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(43, 128, 212, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .navbar {
+            background: var(--bg-card);
+            box-shadow: 0 2px 10px var(--shadow);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar-brand img {
+            height: 50px;
+        }
+
+        .navbar-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            text-align: left;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-role {
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+            padding: 10px 20px;
+            font-size: 0.95em;
+            width: auto;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+            border-left: 4px solid var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-title {
+            color: var(--text-light);
+            font-size: 0.95em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .card-header h2 {
+            color: var(--primary);
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: auto;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #6aa832 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.95em;
+        }
+
+        th:first-child {
+            border-top-right-radius: 10px;
+        }
+
+        th:last-child {
+            border-top-left-radius: 10px;
+        }
+
+        tbody tr {
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(43, 128, 212, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: rgba(42, 157, 143, 0.15);
+            color: var(--success);
+            border-right: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: rgba(231, 111, 81, 0.15);
+            color: var(--accent);
+            border-right: 4px solid var(--accent);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-box {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .confirm-box h3 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .confirm-box p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-cancel {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: var(--border);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%);
+            padding: 12px 25px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="alertContainer"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="confirm-modal">
+        <div class="confirm-box">
+            <h3 id="confirmTitle">تأكيد العملية</h3>
+            <p id="confirmMessage"></p>
+            <div class="confirm-buttons">
+                <button class="btn-cancel" onclick="hideConfirm()">إلغاء</button>
+                <button class="btn-confirm" id="confirmBtn">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <img src="https://pfst.cf2.poecdn.net/base/image/159d317cf4f9e5c630ca28851a4d1b6613002263974a0ba7409d602e21896ddf?w=1024&h=1024" alt="رعاية بلس">
+                <h1>لوحة التحكم</h1>
+                <p style="color: var(--text-light);">نظام إدارة حجز المواعيد</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" required placeholder="أدخل اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" required placeholder="أدخل كلمة المرور">
+                </div>
+                <button type="submit">🔐 تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <img src="https://pfst.cf2.poecdn.net/base/image/159d317cf4f9e5c630ca28851a4d1b6613002263974a0ba7409d602e21896ddf?w=1024&h=1024" alt="رعاية بلس">
+                    <div>
+                        <h2 style="color: var(--primary); font-size: 1.3em;">لوحة التحكم</h2>
+                        <p style="color: var(--text-light); font-size: 0.9em;">نظام إدارة المواعيد</p>
+                    </div>
+                </div>
+                <div class="navbar-info">
+                    <div class="user-info">
+                        <div class="user-name" id="userName"></div>
+                        <div class="user-role" id="userRole"></div>
+                    </div>
+                    <button class="btn-logout" onclick="logout()">🚪 تسجيل خروج</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍⚕️</div>
+                    <div class="stat-title">إجمالي الأطباء</div>
+                    <div class="stat-value" id="totalDoctors">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-title">مواعيد متاحة</div>
+                    <div class="stat-value" id="totalSchedules">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-title">إجمالي الحجوزات</div>
+                    <div class="stat-value" id="totalBookings">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-title">حجوزات اليوم</div>
+                    <div class="stat-value" id="todayBookings">0</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('hospitals')">🏥 المستشفيات</button>
+                <button class="tab-btn" onclick="switchTab('doctors')">👨‍⚕️ الأطباء</button>
+                <button class="tab-btn" onclick="switchTab('schedules')">🕐 المواعيد</button>
+                <button class="tab-btn" onclick="switchTab('bookings')">📋 الحجوزات</button>
+            </div>
+
+            <!-- Hospitals Tab (Admin Only) -->
+            <div id="hospitalsTab" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🏥 إدارة المستشفيات</h2>
+                        <button class="btn-primary" onclick="showAddHospitalForm()">➕ إضافة مستشفى</button>
+                    </div>
+                    <div id="addHospitalForm" class="hidden" style="margin-bottom: 30px; padding: 20px; background: var(--bg-light); border-radius: 10px;">
+                        <h3 style="margin-bottom: 20px;">إضافة مستشفى جديد</h3>
+                        <form id="hospitalForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>اسم المستشفى</label>
+                                    <input type="text" id="hospitalName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>المدينة</label>
+                                    <input type="text" id="hospitalCity" required>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>اسم المستخدم</label>
+                                    <input type="text" id="hospitalUsername" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>كلمة المرور</label>
+                                    <input type="password" id="hospitalPassword" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">حفظ المستشفى</button>
+                            <button type="button" class="btn-secondary" onclick="hideAddHospitalForm()" style="margin-right: 10px;">إلغاء</button>
+                        </form>
+                    </div>
+                    <div id="hospitalsList"></div>
+                </div>
+            </div>
+
+            <!-- Doctors Tab -->
+            <div id="doctorsTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>👨‍⚕️ الأطباء</h2>
+                        <button class="btn-primary" onclick="showAddDoctorForm()">➕ إضافة طبيب</button>
+                    </div>
+                    <div id="addDoctorForm" class="hidden" style="margin-bottom: 30px; padding: 20px; background: var(--bg-light); border-radius: 10px;">
+                        <h3 style="margin-bottom: 20px;">إضافة طبيب جديد</h3>
+                        <form id="doctorForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>اسم الطبيب</label>
+                                    <input type="text" id="doctorName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>التخصص</label>
+                                    <input type="text" id="doctorSpecialty" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>المستشفى</label>
+                                <select id="doctorHospital" required></select>
+                            </div>
+                            <button type="submit" class="btn-primary">حفظ الطبيب</button>
+                            <button type="button" class="btn-secondary" onclick="hideAddDoctorForm()" style="margin-right: 10px;">إلغاء</button>
+                        </form>
+                    </div>
+                    <div id="doctorsList"></div>
+                </div>
+            </div>
+
+            <!-- Schedules Tab -->
+            <div id="schedulesTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🕐 المواعيد المتاحة</h2>
+                        <button class="btn-primary" onclick="showAddScheduleForm()">➕ إضافة موعد</button>
+                    </div>
+                    <div id="addScheduleForm" class="hidden" style="margin-bottom: 30px; padding: 20px; background: var(--bg-light); border-radius: 10px;">
+                        <h3 style="margin-bottom: 20px;">إضافة موعد متاح</h3>
+                        <form id="scheduleForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>الطبيب</label>
+                                    <select id="scheduleDoctor" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label>التاريخ</label>
+                                    <input type="date" id="scheduleDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>الوقت</label>
+                                    <input type="time" id="scheduleTime" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary">حفظ الموعد</button>
+                            <button type="button" class="btn-secondary" onclick="hideAddScheduleForm()" style="margin-right: 10px;">إلغاء</button>
+                        </form>
+                    </div>
+                    <div id="schedulesList"></div>
+                </div>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="bookingsTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 الحجوزات</h2>
+                        <button class="btn-secondary" onclick="exportBookings()">📥 تصدير Excel</button>
+                    </div>
+                    <div id="bookingsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Sheets Integration
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxglilMKshlnHQ5l0MjRVFPEQjGt3MPx3n0aR8wEJ1n3LYk7USYgmA9QXDweuJ3nZ_a/exec';
+
+        // Users System with Hospitals
+        const USERS = {
+            admin: {
+                password: 'admin123',
+                role: 'admin',
+                name: 'المدير العام',
+                hospitalId: null // Admin sees all
+            }
+        };
+
+        // Data
+        let currentUser = null;
+        let hospitals = [];
+        let doctors = [];
+        let schedules = [];
+        let bookings = [];
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            const user = USERS[username];
+            if (user && user.password === password) {
+                currentUser = {
+                    username: username,
+                    role: user.role,
+                    name: user.name,
+                    hospitalId: user.hospitalId
+                };
+
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.add('active');
+
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userRole').textContent = user.role === 'admin' ? 'مدير النظام' : user.hospitalName;
+
+                await loadData();
+                renderDashboard();
+            } else {
+                showAlert('❌ اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Load Data from Google Sheets
+        async function loadData() {
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL + '?action=loadDashboard');
+                const data = await response.json();
+
+                if (data.success) {
+                    hospitals = data.hospitals || [];
+                    doctors = data.doctors || [];
+                    schedules = data.schedules || [];
+                    bookings = data.bookings || [];
+
+                    // Rebuild USERS object with hospital accounts
+                    hospitals.forEach(hospital => {
+                        USERS[hospital.username] = {
+                            password: hospital.password,
+                            role: 'hospital',
+                            name: hospital.username,
+                            hospitalId: hospital.id,
+                            hospitalName: hospital.name
+                        };
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Save Data
+        async function saveData() {
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'saveDashboard',
+                        hospitals: hospitals,
+                        doctors: doctors,
+                        schedules: schedules,
+                        bookings: bookings
+                    })
+                });
+            } catch (error) {
+                console.error('Error saving data:', error);
+            }
+        }
+
+        // Filter data based on user role
+        function getFilteredDoctors() {
+            if (currentUser.role === 'admin') return doctors;
+            return doctors.filter(d => d.hospitalId === currentUser.hospitalId);
+        }
+
+        function getFilteredSchedules() {
+            if (currentUser.role === 'admin') return schedules;
+            const hospitalDoctorIds = getFilteredDoctors().map(d => d.id);
+            return schedules.filter(s => hospitalDoctorIds.includes(s.doctorId));
+        }
+
+        function getFilteredBookings() {
+            if (currentUser.role === 'admin') return bookings;
+            const hospitalDoctorIds = getFilteredDoctors().map(d => d.id);
+            return bookings.filter(b => hospitalDoctorIds.includes(b.doctorId));
+        }
+
+        // Render Dashboard
+        function renderDashboard() {
+            const filteredDoctors = getFilteredDoctors();
+            const filteredSchedules = getFilteredSchedules();
+            const filteredBookings = getFilteredBookings();
+
+            document.getElementById('totalDoctors').textContent = filteredDoctors.length;
+            document.getElementById('totalSchedules').textContent = filteredSchedules.length;
+            document.getElementById('totalBookings').textContent = filteredBookings.length;
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayCount = filteredBookings.filter(b => b.date === today).length;
+            document.getElementById('todayBookings').textContent = todayCount;
+
+            // Hide hospitals tab for non-admin
+            if (currentUser.role !== 'admin') {
+                document.querySelector('[onclick="switchTab(\'hospitals\')"]').classList.add('hidden');
+                switchTab('doctors');
+            }
+
+            renderHospitals();
+            renderDoctors();
+            renderSchedules();
+            renderBookings();
+            updateHospitalSelects();
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        }
+
+        // Hospitals Management
+        function showAddHospitalForm() {
+            document.getElementById('addHospitalForm').classList.remove('hidden');
+        }
+
+        function hideAddHospitalForm() {
+            document.getElementById('addHospitalForm').classList.add('hidden');
+            document.getElementById('hospitalForm').reset();
+        }
+
+        document.getElementById('hospitalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const hospital = {
+                id: Date.now(),
+                name: document.getElementById('hospitalName').value.trim(),
+                city: document.getElementById('hospitalCity').value.trim(),
+                username: document.getElementById('hospitalUsername').value.trim(),
+                password: document.getElementById('hospitalPassword').value
+            };
+
+            hospitals.push(hospital);
+
+            // Add to USERS
+            USERS[hospital.username] = {
+                password: hospital.password,
+                role: 'hospital',
+                name: hospital.username,
+                hospitalId: hospital.id,
+                hospitalName: hospital.name
+            };
+
+            saveData();
+            renderHospitals();
+            updateHospitalSelects();
+            hideAddHospitalForm();
+            showAlert('✅ تم إضافة المستشفى بنجاح', 'success');
+        });
+
+        function renderHospitals() {
+            const container = document.getElementById('hospitalsList');
+
+            if (hospitals.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>لا توجد مستشفيات مسجلة</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>اسم المستشفى</th><th>المدينة</th><th>اسم المستخدم</th><th>عدد الأطباء</th><th>الإجراءات</th></tr></thead><tbody>';
+
+            hospitals.forEach(hospital => {
+                const doctorCount = doctors.filter(d => d.hospitalId === hospital.id).length;
+                html += `
+                    <tr>
+                        <td><strong>${hospital.name}</strong></td>
+                        <td>${hospital.city}</td>
+                        <td>${hospital.username}</td>
+                        <td><span class="badge badge-success">${doctorCount}</span></td>
+                        <td><button class="btn-danger" onclick="deleteHospital(${hospital.id})">🗑️ حذف</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function deleteHospital(id) {
+            showConfirm('هل أنت متأكد من حذف هذا المستشفى؟ سيتم حذف جميع الأطباء والمواعيد المرتبطة به.', function() {
+                hospitals = hospitals.filter(h => h.id !== id);
+                doctors = doctors.filter(d => d.hospitalId !== id);
+                const deletedDoctorIds = doctors.filter(d => d.hospitalId === id).map(d => d.id);
+                schedules = schedules.filter(s => !deletedDoctorIds.includes(s.doctorId));
+
+                saveData();
+                renderDashboard();
+                showAlert('تم حذف المستشفى', 'success');
+            });
+        }
+
+        // Doctors Management
+        function showAddDoctorForm() {
+            document.getElementById('addDoctorForm').classList.remove('hidden');
+        }
+
+        function hideAddDoctorForm() {
+            document.getElementById('addDoctorForm').classList.add('hidden');
+            document.getElementById('doctorForm').reset();
+        }
+
+        document.getElementById('doctorForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const hospitalId = currentUser.role === 'admin'
+                ? parseInt(document.getElementById('doctorHospital').value)
+                : currentUser.hospitalId;
+
+            const hospital = hospitals.find(h => h.id === hospitalId);
+
+            const doctor = {
+                id: Date.now(),
+                name: document.getElementById('doctorName').value.trim(),
+                specialty: document.getElementById('doctorSpecialty').value.trim(),
+                hospitalId: hospitalId,
+                hospital: hospital.name,
+                fullName: `${document.getElementById('doctorName').value.trim()} - ${document.getElementById('doctorSpecialty').value.trim()}`
+            };
+
+            doctors.push(doctor);
+            saveData();
+            renderDoctors();
+            updateDoctorSelects();
+            hideAddDoctorForm();
+            showAlert('✅ تم إضافة الطبيب بنجاح', 'success');
+        });
+
+        function renderDoctors() {
+            const container = document.getElementById('doctorsList');
+            const filteredDoctors = getFilteredDoctors();
+
+            if (filteredDoctors.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>لا يوجد أطباء مسجلين</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>اسم الطبيب</th><th>التخصص</th>';
+            if (currentUser.role === 'admin') {
+                html += '<th>المستشفى</th>';
+            }
+            html += '<th>المواعيد</th><th>الإجراءات</th></tr></thead><tbody>';
+
+            filteredDoctors.forEach(doctor => {
+                const scheduleCount = schedules.filter(s => s.doctorId === doctor.id).length;
+                html += `
+                    <tr>
+                        <td><strong>${doctor.name}</strong></td>
+                        <td>${doctor.specialty}</td>
+                `;
+                if (currentUser.role === 'admin') {
+                    html += `<td>${doctor.hospital}</td>`;
+                }
+                html += `
+                        <td><span class="badge badge-success">${scheduleCount}</span></td>
+                        <td><button class="btn-danger" onclick="deleteDoctor(${doctor.id})">🗑️ حذف</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function deleteDoctor(id) {
+            showConfirm('هل أنت متأكد من حذف هذا الطبيب؟', function() {
+                doctors = doctors.filter(d => d.id !== id);
+                schedules = schedules.filter(s => s.doctorId !== id);
+                saveData();
+                renderDashboard();
+                showAlert('تم حذف الطبيب', 'success');
+            });
+        }
+
+        // Schedules Management
+        function showAddScheduleForm() {
+            document.getElementById('addScheduleForm').classList.remove('hidden');
+        }
+
+        function hideAddScheduleForm() {
+            document.getElementById('addScheduleForm').classList.add('hidden');
+            document.getElementById('scheduleForm').reset();
+        }
+
+        document.getElementById('scheduleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const doctorId = parseInt(document.getElementById('scheduleDoctor').value);
+            const doctor = doctors.find(d => d.id === doctorId);
+
+            const schedule = {
+                id: Date.now(),
+                doctorId: doctorId,
+                doctorName: doctor.fullName,
+                date: document.getElementById('scheduleDate').value,
+                time: document.getElementById('scheduleTime').value
+            };
+
+            schedules.push(schedule);
+            saveData();
+            renderSchedules();
+            hideAddScheduleForm();
+            showAlert('✅ تم إضافة الموعد بنجاح', 'success');
+        });
+
+        function renderSchedules() {
+            const container = document.getElementById('schedulesList');
+            const filteredSchedules = getFilteredSchedules();
+
+            if (filteredSchedules.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>لا توجد مواعيد متاحة</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>الطبيب</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>';
+
+            filteredSchedules.forEach(schedule => {
+                const isBooked = bookings.some(b => b.doctorId === schedule.doctorId && b.date === schedule.date && b.time === schedule.time);
+                html += `
+                    <tr>
+                        <td>${schedule.doctorName}</td>
+                        <td>${schedule.date}</td>
+                        <td>${schedule.time}</td>
+                        <td>${isBooked ? '<span class="badge badge-warning">محجوز</span>' : '<span class="badge badge-success">متاح</span>'}</td>
+                        <td><button class="btn-danger" onclick="deleteSchedule(${schedule.id})">🗑️ حذف</button></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function deleteSchedule(id) {
+            showConfirm('هل أنت متأكد من حذف هذا الموعد؟', function() {
+                schedules = schedules.filter(s => s.id !== id);
+                saveData();
+                renderSchedules();
+                showAlert('تم حذف الموعد', 'success');
+            });
+        }
+
+        // Bookings
+        function renderBookings() {
+            const container = document.getElementById('bookingsList');
+            const filteredBookings = getFilteredBookings();
+
+            if (filteredBookings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>لا توجد حجوزات</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr><th>المريض</th><th>الموبايل</th><th>الطبيب</th>';
+            if (currentUser.role === 'admin') {
+                html += '<th>المستشفى</th>';
+            }
+            html += '<th>التاريخ</th><th>الموعد</th><th>رعاية بلس</th></tr></thead><tbody>';
+
+            filteredBookings.forEach(booking => {
+                html += `
+                    <tr>
+                        <td><strong>${booking.patientName}</strong></td>
+                        <td>${booking.phone}</td>
+                        <td>${booking.doctorName}</td>
+                `;
+                if (currentUser.role === 'admin') {
+                    html += `<td>${booking.hospital}</td>`;
+                }
+                html += `
+                        <td>${booking.date}</td>
+                        <td><span class="badge badge-success">${booking.time}</span></td>
+                        <td>${booking.careCard ? '✅' : '—'}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function exportBookings() {
+            const filteredBookings = getFilteredBookings();
+
+            if (filteredBookings.length === 0) {
+                showAlert('لا توجد حجوزات للتصدير', 'error');
+                return;
+            }
+
+            let csv = 'اسم المريض,رقم الموبايل,الطبيب,المستشفى,التاريخ,الموعد,رقم بطاقة رعاية بلس,ملاحظات\n';
+
+            filteredBookings.forEach(booking => {
+                csv += `"${booking.patientName}","${booking.phone}","${booking.doctorName}","${booking.hospital}","${booking.date}","${booking.time}","${booking.careCard || ''}","${booking.notes || ''}"\n`;
+            });
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `bookings_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+
+            showAlert('✅ تم تصدير الحجوزات بنجاح', 'success');
+        }
+
+        // Update Selects
+        function updateHospitalSelects() {
+            const select = document.getElementById('doctorHospital');
+            select.innerHTML = '<option value="">-- اختر المستشفى --</option>';
+
+            if (currentUser.role === 'admin') {
+                hospitals.forEach(hospital => {
+                    select.innerHTML += `<option value="${hospital.id}">${hospital.name}</option>`;
+                });
+            } else {
+                const hospital = hospitals.find(h => h.id === currentUser.hospitalId);
+                if (hospital) {
+                    select.innerHTML = `<option value="${hospital.id}">${hospital.name}</option>`;
+                }
+            }
+        }
+
+        function updateDoctorSelects() {
+            const select = document.getElementById('scheduleDoctor');
+            select.innerHTML = '<option value="">-- اختر الطبيب --</option>';
+
+            const filteredDoctors = getFilteredDoctors();
+            filteredDoctors.forEach(doctor => {
+                select.innerHTML += `<option value="${doctor.id}">${doctor.fullName}</option>`;
+            });
+        }
+
+        // Alerts
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Confirm Modal
+        let confirmCallback = null;
+
+        function showConfirm(message, callback) {
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmModal').classList.add('active');
+            confirmCallback = callback;
+
+            document.getElementById('confirmBtn').onclick = function() {
+                hideConfirm();
+                if (confirmCallback) {
+                    confirmCallback();
+                }
+            };
+        }
+
+        function hideConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+            confirmCallback = null;
+        }
+
+        // Initialize
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('scheduleDate').value = today;
+        document.getElementById('scheduleDate').min = today;
+
+        // PWA - Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(function(registration) {
+                        console.log('✅ Service Worker registered:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('❌ Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
