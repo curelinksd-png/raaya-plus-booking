@@ -819,10 +819,9 @@
         // Save Data
         async function saveData() {
             try {
-                await fetch(GOOGLE_SCRIPT_URL, {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain' },
                     body: JSON.stringify({
                         action: 'saveDashboard',
                         hospitals: hospitals,
@@ -831,6 +830,13 @@
                         bookings: bookings
                     })
                 });
+
+                const result = await response.json();
+                if (result.success) {
+                    console.log('✅ تم حفظ البيانات في Google Sheets');
+                } else {
+                    console.error('فشل الحفظ:', result.error);
+                }
             } catch (error) {
                 console.error('Error saving data:', error);
             }

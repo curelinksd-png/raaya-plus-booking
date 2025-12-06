@@ -704,7 +704,7 @@
 
                     <div class="form-group">
                         <label for="hospitalName">المركز / المستشفى *</label>
-                        <input type="text" id="hospitalName" required placeholder="مستشفى أو عيادة">
+                        <input type="text" id="hospitalName" required placeholder="مستشفى الملك فيصل">
                     </div>
 
                     <button type="submit" class="btn-small">➕ إضافة طبيب</button>
@@ -842,9 +842,8 @@
             try {
                 const response = await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: {
-                        'Content-Type': 'application/json',
+                        'Content-Type': 'text/plain',
                     },
                     body: JSON.stringify({
                         action: 'save',
@@ -854,7 +853,12 @@
                     })
                 });
 
-                console.log('✅ تم حفظ البيانات إلى Google Sheets');
+                const result = await response.json();
+                if (result.success) {
+                    console.log('✅ تم حفظ البيانات إلى Google Sheets');
+                } else {
+                    console.error('فشل الحفظ:', result.error);
+                }
             } catch (error) {
                 console.error('خطأ في حفظ البيانات:', error);
                 showAlert('⚠️ لم يتم حفظ البيانات في Google Sheets', 'error');
